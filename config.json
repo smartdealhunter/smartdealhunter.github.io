@@ -1,0 +1,21 @@
+{
+  "site_name": "Bench & Burrow",
+  "tagline": "Tested tool and pet gear picks, ranked by what actually breaks first",
+  "tagline_short": "tested picks, ranked by what breaks first",
+  "base_url": "https://benchandburrow.example",
+  "associate_tag": "binqo72-20",
+  "about": "Two people, one workshop, one very opinionated dog. We buy the products, log the failures, and only write up the ones that survive.",
+  "categories": [
+    {"slug": "tools", "label": "Workshop & power tools"},
+    {"slug": "pet", "label": "Pet gear"}
+  ],
+  "category_lede": {
+    "tools": "Cordless tools are sold on peak torque figures that tell you nothing about whether the tool survives a season of real work. We rank on what the failure reports say.",
+    "pet": "Pet gear fails in predictable ways. We rank on the ones where the failure is survivable rather than a vet bill."
+  },
+  "sub_lede": {
+    "impact-drivers": "Ranked on spec accuracy, repeat-failure pattern in recent reviews, and whether the battery ecosystem is worth locking into.",
+    "drill-drivers": "Ranked on chuck quality, clutch consistency, and whether the kit price undercuts buying the tool and battery separately.",
+    "dog-harnesses": "Ranked on escape resistance under pull, fit range, and how the stitching holds after a year of daily walks."
+  }
+}

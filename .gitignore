@@ -1,0 +1,8 @@
+creds.env
+.env
+out/
+shots/
+data/raw_*.json
+data/bs_*.json
+data/search_*.json
+*.zip
