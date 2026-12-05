@@ -349,10 +349,15 @@ criteria in <a href="/method.html">our method</a>.</p>
                 f'<td>{a(link(p["asin"]), "See it &rarr;")}</td></tr>'
                 for p in listed)
 
+            h1_tail = (f"{len(featured)} picks and {len(listed)} more compared"
+                       if featured and listed else
+                       (f"{len(featured)} picks, ranked" if featured
+                        else f"{len(listed)} products compared"))
+
             body = f"""
 <p class="disc">{esc(DISCLOSURE)}</p>
 <p class="spec"><a href="/" style="color:var(--mut)">Home</a> / <a href="/{cslug}/" style="color:var(--mut)">{esc(label)}</a> / {esc(sub)}</p>
-<h1>{esc(sub)}: {f"{len(featured)} picks and " if featured else ""}{len(lst)} products compared</h1>
+<h1>{esc(sub)}: {h1_tail}</h1>
 <p class="lede">{esc(CFG["sub_lede"].get(sslug, "Ranked on published specifications, Amazon bestseller position and the failure modes buyers keep reporting."))}</p>
 {''.join(picks)}
 {f'<h2>The rest of the shelf: {len(listed)} more {esc(sub.lower())}</h2><table><thead><tr><th></th><th>Product</th><th>Rating</th><th></th></tr></thead><tbody>{grid_rows}</tbody></table><p class="tiny">These are listed from Amazon bestseller position and rating data. We have not reviewed each one individually, and we do not claim to have.</p>' if listed else ''}
