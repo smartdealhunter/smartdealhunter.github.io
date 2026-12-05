@@ -48,3 +48,14 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+      # runs AFTER the site is live, because IndexNow verifies the key file over HTTP
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Notify Bing / Yandex / Seznam (IndexNow)
+        continue-on-error: true
+        run: |
+          python build.py > /dev/null
+          python indexnow.py

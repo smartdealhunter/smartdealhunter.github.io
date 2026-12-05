@@ -24,6 +24,8 @@ with open(os.path.join(ROOT, "config.json"), encoding="utf-8") as fh:
 TAG = CFG["associate_tag"]
 SITE = CFG["site_name"]
 BASE = CFG["base_url"].rstrip("/")
+GOOGLE_VER = (CFG.get("google_verification") or "").strip()
+INDEXNOW_KEY = (CFG.get("indexnow_key") or "").strip()
 
 DISCLOSURE = (
     "As an Amazon Associate I earn from qualifying purchases. "
@@ -123,6 +125,7 @@ def page(title, desc, path, body, canonical=True):
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{esc(url)}">
+{f'<meta name="google-site-verification" content="{esc(GOOGLE_VER)}">' if GOOGLE_VER else ''}
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:type" content="website">
@@ -393,6 +396,10 @@ the remaining complaint rate is about fit rather than defect. Full process on
                   f"<lastmod>{date.today().isoformat()}</lastmod></url>")
     sm.append("</urlset>")
     write("sitemap.xml", "\n".join(sm))
+
+    # IndexNow proof-of-ownership file: https://<site>/<key>.txt must return the key.
+    if INDEXNOW_KEY:
+        write(f"{INDEXNOW_KEY}.txt", INDEXNOW_KEY)
 
     products_shown = sum(len(v) for subs in cats.values() for v in subs.values())
     report = f"""# Build report — {date.today().isoformat()}
