@@ -2,6 +2,7 @@ creds.env
 .env
 out/
 shots/
+pins/
 data/raw_*.json
 data/bs_*.json
 data/search_*.json
