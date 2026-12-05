@@ -14,7 +14,6 @@ import json, os, re, sys, urllib.error, urllib.request
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "out")
 ENDPOINT = "https://api.indexnow.org/indexnow"   # fans out to all participating engines
-HOST = "https://binqo72.github.io"
 
 
 def main():
