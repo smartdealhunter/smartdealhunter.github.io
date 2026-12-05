@@ -1,4 +1,5 @@
 creds.env
+marketing.env
 .env
 out/
 shots/
