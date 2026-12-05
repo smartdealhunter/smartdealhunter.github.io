@@ -6,10 +6,16 @@
   "associate_tag": "binqo72-20",
   "google_verification": "pWpJwJiDo3A1XAd-67nknCKabcfl6O_IkiK3ZSxjXf0",
   "indexnow_key": "a6a71c89820ffd49e353166def6f28f6",
-  "about": "Two people, one workshop, one very opinionated dog. We buy the products, log the failures, and only write up the ones that survive.",
+  "about": "A small independent site. We rank tools and pet gear on published specifications, Amazon bestseller position and the complaints buyers keep repeating. Where we have not used a product ourselves, we say so rather than invent a testing story.",
   "categories": [
-    {"slug": "tools", "label": "Workshop & power tools"},
-    {"slug": "pet", "label": "Pet gear"}
+    {
+      "slug": "tools",
+      "label": "Workshop & power tools"
+    },
+    {
+      "slug": "pet",
+      "label": "Pet gear"
+    }
   ],
   "category_lede": {
     "tools": "Cordless tools are sold on peak torque figures that tell you nothing about whether the tool survives a season of real work. We rank on what the failure reports say.",
@@ -19,5 +25,13 @@
     "impact-drivers": "Ranked on spec accuracy, repeat-failure pattern in recent reviews, and whether the battery ecosystem is worth locking into.",
     "drill-drivers": "Ranked on chuck quality, clutch consistency, and whether the kit price undercuts buying the tool and battery separately.",
     "dog-harnesses": "Ranked on escape resistance under pull, fit range, and how the stitching holds after a year of daily walks."
+  },
+  "sub_guidance": {
+    "impact-drivers": "<ul>\n<li><b>Torque, in in-lbs.</b> 1,200 is a homeowner tool; 1,800+ is where you stop pre-drilling pilot holes. Above 2,000 you are paying for capability that only matters on structural fasteners.</li>\n<li><b>Single speed or multi-mode.</b> A single-speed trigger is how people strip #6 screws. Multi-mode drive control is the feature that saves the work, not the torque figure.</li>\n<li><b>Tool-only versus kit.</b> A bare tool looks cheaper until you add a battery and charger — usually about the price of the tool again. Compare like for like.</li>\n<li><b>Battery platform.</b> Once you own two batteries of one brand, every future tool decision is made for you. That lock-in is the real purchase.</li></ul>",
+    "drills": "<ul>\n<li><b>1/2in or 3/8in chuck.</b> 1/2in takes any bit including hole saws; 3/8in is lighter and fine for driving, useless for a 2in hole saw.</li>\n<li><b>Clutch settings.</b> More settings means finer control before you drive a screw through drywall. Below 15, expect to strip heads.</li>\n<li><b>Brushed or brushless.</b> Brushless runs cooler and lasts longer; brushed is cheaper and adequate for occasional use.</li>\n<li><b>Battery capacity in Ah.</b> A 1.5Ah pack in a kit is a demo pack. Budget for a second 4.0Ah if the tool will do real work.</li></ul>",
+    "saws": "<ul>\n<li><b>Blade size.</b> 6.5in cuts about 2-1/8in deep at 90°; 7-1/4in is the framing standard. Smaller is lighter, not weaker by default.</li>\n<li><b>Corded or cordless.</b> Corded wins on sustained ripping and costs a third as much. Cordless wins everywhere you cannot reach an outlet.</li>\n<li><b>Which side the blade is on.</b> Right-blade saws are for right-handed users who want to see the line. Left-blade is the finish-carpentry preference.</li>\n<li><b>Bevel capacity.</b> 45° is the minimum; 50-56° is what you want for trim and compound cuts.</li></ul>",
+    "shop-vacuums": "<ul>\n<li><b>Gallons before horsepower.</b> Peak HP is a marketing number measured at a stall point. Capacity and CFM are what decide whether the job is pleasant.</li>\n<li><b>Hose diameter.</b> A 1-1/4in hose clogs on planer chips. 2-1/2in is the shop standard.</li>\n<li><b>Wet pickup.</b> If you will use it for a flooded basement or a blocked drain, confirm the float valve — many cheap units claim wet/dry and handle neither well.</li>\n<li><b>Filter type.</b> A cartridge filter is reusable; a paper bag is not, and the ongoing cost is the real price of a cheap vacuum.</li></ul>",
+    "combo-kits": "<ul>\n<li><b>Which tools, exactly.</b> Kits pad the count with a flashlight and a bare oscillating tool. Price the tools you will actually use individually before deciding the kit is a bargain.</li>\n<li><b>Battery count and Ah.</b> One battery in a five-tool kit means one tool at a time. Two 4.0Ah packs are worth more than a fifth tool.</li>\n<li><b>Charger speed.</b> A slow charger turns a two-battery kit into a one-battery kit. Check the model number, not the marketing.</li>\n<li><b>The case.</b> A bag wears out in a year; a hard case survives a truck bed.</li></ul>",
+    "dog-harnesses": "<ul>\n<li><b>Measure the girth, not the weight.</b> Breed weight ranges lie. A soft tape behind the front legs, at the widest point of the ribcage, is the only measurement that fits.</li>\n<li><b>Front clip versus back clip.</b> A front attachment redirects a pulling dog; a back clip gives them leverage to pull harder. Most no-pull harnesses offer both and most buyers use the wrong one.</li>\n<li><b>Escape resistance.</b> A four-strap vest is harder to back out of than an over-the-head harness. If your dog has slipped a harness before, this is the deciding feature.</li>\n<li><b>Hardware.</b> Plastic side-release buckles fail under load far more often than the webbing does. Metal buckles cost more and are the part that does not break.</li></ul>"
   }
 }

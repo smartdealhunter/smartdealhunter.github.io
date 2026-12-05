@@ -219,11 +219,14 @@ patterns. We do not publish a product page until that check is logged — see
         CFG["tagline"], "", body))
 
     # ---------- about / method ----------
-    write("method.html", page("How we test and verify products", 
-        "Our verification standard for every product recommendation on this site.", "method.html", f"""
+    write("method.html", page("How we rank and verify products",
+        "How this site ranks products: published specifications, bestseller position, and recurring review complaints.", "method.html", f"""
 <p class="disc">{esc(DISCLOSURE)}</p>
-<h1>How we test and verify</h1>
-<p class="lede">A product only gets published here after it clears four checks.</p>
+<h1>How we rank and verify</h1>
+<p class="lede">Every product we recommend carries four things: its published specification, the reason it made the shortlist, the buyer it does not suit, and the failure buyers keep reporting.</p>
+<p>We do not claim to have handled every product ourselves. In a category of 30 tools, nobody has.
+Where we have not used a product, we say so, and we rank it on what its listing publishes and
+what its buyers report rather than inventing a testing story.</p>
 <h2>1. Specification check</h2>
 <p>Every claim about voltage, capacity, dimensions, or material is read off the
 manufacturer's own datasheet or product page — not from a reseller listing, and not
@@ -313,8 +316,11 @@ criteria in <a href="/method.html">our method</a>.</p>
                       {"@type": "ListItem", "position": 2, "name": label, "item": f"{BASE}/{cslug}/"},
                       {"@type": "ListItem", "position": 3, "name": f"Best {sub}", "item": f"{BASE}/{cslug}/{sslug}/"}]}
 
+            featured = [p for p in lst if p.get("angle")]
+            listed = [p for p in lst if not p.get("angle")]
+
             picks = []
-            for i, p in enumerate(lst):
+            for i, p in enumerate(featured):
                 badge = "Best overall" if i == 0 else ("Best value" if i == 1 else ("Best for tight budgets" if i == 2 else ""))
                 bl = f'<div class="badge">{esc(badge)}</div>' if badge else ""
                 picks.append(f"""
@@ -328,23 +334,32 @@ criteria in <a href="/method.html">our method</a>.</p>
 {a(link(p["asin"]), "Check current price on Amazon", "cta")}
 </div>""")
 
+            grid_rows = "".join(
+                f'<tr><td>{img(p, 64)}</td>'
+                f'<td><b>{esc(p["name"])}</b></td>'
+                f'<td class="spec">{esc(p.get("stars",""))}</td>'
+                f'<td>{a(link(p["asin"]), "See it &rarr;")}</td></tr>'
+                for p in listed)
+
             body = f"""
 <p class="disc">{esc(DISCLOSURE)}</p>
 <p class="spec"><a href="/" style="color:var(--mut)">Home</a> / <a href="/{cslug}/" style="color:var(--mut)">{esc(label)}</a> / {esc(sub)}</p>
-<h1>Best {esc(sub)}: {len(lst)} picks, ranked by what breaks first</h1>
-<p class="lede">{esc(CFG["sub_lede"].get(sslug, "Ranked on the criteria in our method, with the failure mode we saw in each one's recent reviews written down next to it."))}</p>
+<h1>{esc(sub)}: {f"{len(featured)} picks and " if featured else ""}{len(lst)} products compared</h1>
+<p class="lede">{esc(CFG["sub_lede"].get(sslug, "Ranked on published specifications, Amazon bestseller position and the failure modes buyers keep reporting."))}</p>
 {''.join(picks)}
-<h2>How we picked</h2>
-<p>We started from the specification each product actually publishes, then removed anything
-whose recent negative reviews repeat the same failure. The three we kept are the ones where
-the remaining complaint rate is about fit rather than defect. Full process on
+{f'<h2>The rest of the shelf: {len(listed)} more {esc(sub.lower())}</h2><table><thead><tr><th></th><th>Product</th><th>Rating</th><th></th></tr></thead><tbody>{grid_rows}</tbody></table><p class="tiny">These are listed from Amazon bestseller position and rating data. We have not reviewed each one individually, and we do not claim to have.</p>' if listed else ''}
+{f'<h2>What to look for in {esc(sub.lower())}</h2>' + CFG["sub_guidance"].get(sslug, "") if CFG.get("sub_guidance", {}).get(sslug) else ''}
+<h2>How we ranked</h2>
+<p>We start from the specification each product publishes, then read the recurring complaints in its
+recent negative reviews and drop anything that fails the same way repeatedly. Where we have not
+handled a product ourselves, we say so rather than inventing a testing story. Full process on
 <a href="/method.html">our method page</a>.</p>
 <p class="tiny">{esc(AMZ_REQ)}</p>
 <script type="application/ld+json">{json.dumps([itemlist, bc])}</script>
 """
             write(f"{cslug}/{sslug}/index.html", page(
-                f"Best {sub} ({date.today().year}): {len(lst)} Tested Picks",
-                f"We compared {len(lst)} {sub.lower()} on published specs and real-world failure modes. Ranked, with the skip-it-if for each one.",
+                f"{sub} ({date.today().year}): {len(featured)} picks, {len(lst)} compared",
+                f"{len(featured)} recommended {sub.lower()} plus {len(listed)} more, ranked on published specs, bestseller position and recurring review complaints.",
                 f"{cslug}/{sslug}/", body))
             published_pages += 1
             urls.append(f"{cslug}/{sslug}/")
