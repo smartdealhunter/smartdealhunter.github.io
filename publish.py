@@ -35,7 +35,8 @@ def load_env():
             if line and not line.startswith("#") and "=" in line:
                 k, v = line.split("=", 1)
                 cfg[k.strip()] = v.strip().strip('"').strip("'")
-    for k in ("PINTEREST_TOKEN", "PINTEREST_BOARDS", "FB_PAGE_ID", "FB_PAGE_TOKEN"):
+    for k in ("PINTEREST_TOKEN", "PINTEREST_BOARDS", "FB_PAGE_ID", "FB_PAGE_TOKEN",
+              "BLUESKY_HANDLE", "BLUESKY_APP_PASSWORD"):
         if os.environ.get(k):
             cfg[k] = os.environ[k]
     return cfg
@@ -110,6 +111,75 @@ def post_fb(row, cfg, dry):
         return "failed", f"{type(e).__name__}: {e}"
 
 
+
+BSKY = "https://bsky.social/xrpc"
+
+
+def xrpc(method, payload, token=None, timeout=40):
+    headers = {"Content-Type": "application/json"}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    req = urllib.request.Request(f"{BSKY}/{method}", data=json.dumps(payload).encode(),
+                                 headers=headers, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, json.loads(r.read().decode("utf-8", "ignore"))
+    except urllib.error.HTTPError as e:
+        return e.code, {"error": e.read().decode("utf-8", "ignore")[:300]}
+    except Exception as e:
+        return 0, {"error": f"{type(e).__name__}: {e}"}
+
+
+def post_bluesky(row, cfg, dry):
+    """Free AT Protocol posting: handle + app password, no API key, no approval."""
+    img = os.path.join(ROOT, row["image"])
+    if not os.path.exists(img):
+        return "skip", f"missing image {row['image']}"
+    text = f"{row['title']}\n\n{row['link']}"
+    if len(text) > 290:
+        text = f"{row['title'][:210]}\n\n{row['link']}"
+    if dry:
+        return "dry", (f"createRecord text={len(text)}c img={os.path.getsize(img)//1024}KB "
+                       f"handle={cfg.get('BLUESKY_HANDLE','(not set)')}")
+
+    st, session = xrpc("com.atproto.server.createSession",
+                       {"identifier": cfg["BLUESKY_HANDLE"], "password": cfg["BLUESKY_APP_PASSWORD"]})
+    if st != 200 or "accessJwt" not in session:
+        return "failed", f"login HTTP {st} {str(session)[:160]}"
+    token, did = session["accessJwt"], session["did"]
+
+    # upload the image as a blob
+    body = open(img, "rb").read()
+    req = urllib.request.Request(f"{BSKY}/com.atproto.repo.uploadBlob", data=body,
+                                 headers={"Authorization": f"Bearer {token}",
+                                          "Content-Type": "image/png"}, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=90) as r:
+            blob = json.loads(r.read().decode())["blob"]
+    except Exception as e:
+        return "failed", f"uploadBlob {type(e).__name__}: {e}"
+
+    # make the URL clickable: facets need UTF-8 byte offsets
+    idx = text.find(row["link"])
+    facet = []
+    if idx >= 0:
+        start = len(text[:idx].encode("utf-8"))
+        facet = [{"index": {"byteStart": start, "byteEnd": start + len(row["link"].encode("utf-8"))},
+                  "features": [{"$type": "app.bsky.richtext.facet#link", "uri": row["link"]}]}]
+
+    record = {"$type": "app.bsky.feed.post", "text": text,
+              "createdAt": row.get("_now") or __import__("datetime").datetime.utcnow()
+                            .strftime("%Y-%m-%dT%H:%M:%S.000Z"),
+              "embed": {"$type": "app.bsky.embed.images",
+                        "images": [{"alt": row["title"][:200], "image": blob}]}}
+    if facet:
+        record["facets"] = facet
+
+    st, body = xrpc("com.atproto.repo.createRecord",
+                    {"repo": did, "collection": "app.bsky.feed.post", "record": record}, token)
+    return ("sent" if st == 200 else "failed"), f"HTTP {st} {str(body)[:160]}"
+
+
 def main():
     dry = "--dry-run" in sys.argv
     day = None
@@ -131,8 +201,12 @@ def main():
 
     results = []
     for r in due:
-        kind, msg = (post_pin(r, cfg, dry) if r["channel"] == "pinterest"
-                     else post_fb(r, cfg, dry))
+        route = {"pinterest": post_pin, "facebook_page": post_fb, "bluesky": post_bluesky}
+        fn = route.get(r["channel"])
+        if not fn:
+            print(f"  [skip  ] unknown channel {r['channel']}")
+            continue
+        kind, msg = fn(r, cfg, dry)
         print(f"  [{kind:<6}] {r['channel']:<14} {msg}")
         if kind == "sent":
             r["status"] = "sent"
