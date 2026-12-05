@@ -196,18 +196,26 @@ def main():
 
     # ---------- home ----------
     cards = []
+    guide_list = []
     for cslug, subs in cats.items():
         n = sum(len(v) for v in subs.values())
         cards.append(
             f'<a class="card" href="/{cslug}/"><b>{esc(cat_labels.get(cslug,cslug))}</b>'
             f'<span>{n} products tested across {len(subs)} buying guides</span></a>'
         )
+        for sub, lst in subs.items():
+            guide_list.append(
+                f'<li><a href="/{cslug}/{slug(sub)}/">{esc(sub)}</a> '
+                f'<span class="spec">&mdash; {len(lst)} products compared</span></li>'
+            )
     body = f"""
 <p class="disc">{esc(DISCLOSURE)}</p>
 <h1>{esc(SITE)}</h1>
 <p class="lede">{esc(CFG["tagline"])}</p>
 <h2>Buying guides</h2>
 <div class="grid">{''.join(cards)}</div>
+<h2>Every guide, by category</h2>
+<ul>{''.join(guide_list)}</ul>
 <h2>How this site is built</h2>
 <p>Every product below was shortlisted from a specific buying problem, then checked
 against the manufacturer's published specification and current customer review
