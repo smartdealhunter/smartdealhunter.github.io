@@ -103,7 +103,10 @@ def main():
         print(f"warning: could not list existing posts ({e}) — continuing")
 
     ok = fail = 0
+    blocked = False
     for i, r in enumerate(todo, 1):
+        if blocked:
+            break
         sent_this = False
         if r["title"].strip().lower() in existing:
             print(f"{i:>2}/{len(todo)} skip  already published: {r['title'][:52]}", flush=True)
@@ -133,6 +136,13 @@ def main():
                 fail += 1
                 if e.code == 401:
                     print("token expired — stopping"); return 1
+                if e.code == 403:
+                    print("""
+WRITE BLOCKED by Blogger (403). Reads still work, post creation does not.
+This is the anti-spam restriction that follows a burst of posts on a new blog.
+Nothing to fix in code: it lifts on its own, usually within 24 hours.
+Resume at 1-2 posts per day. The queue is intact — nothing was lost.""")
+                    blocked = True
                 break
             except Exception as e:
                 print(f"{i:>2}/{len(todo)} FAIL  {type(e).__name__}: {e}", flush=True)

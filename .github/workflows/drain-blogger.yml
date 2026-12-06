@@ -6,13 +6,13 @@ name: Drain Blogger queue
 
 on:
   schedule:
-    - cron: "20 * * * *"     # every hour at :20
+    - cron: "40 15 * * *"     # once a day — 2 posts, well inside Blogger limits
   workflow_dispatch:
     inputs:
       limit:
         description: "How many posts to publish this run"
         required: false
-        default: "3"
+        default: "2"
 
 permissions:
   contents: write
@@ -33,7 +33,7 @@ jobs:
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
           GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
-        run: python publish_all_blogger.py --limit ${{ inputs.limit || 3 }}
+        run: python publish_all_blogger.py --limit ${{ inputs.limit || 2 }}
 
       - name: Commit queue state
         run: |
