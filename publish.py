@@ -276,6 +276,9 @@ def main():
     cfg = load_env()
     START = date(2026, 12, 5)
     today = day if day is not None else (date.today() - START).days
+    env_day = os.environ.get("PUBLISH_DAY", "").strip()
+    if env_day.isdigit():
+        today = int(env_day)
     if today < 0:
         print(f"schedule starts {START} — nothing due before then")
         return 0

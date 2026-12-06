@@ -4,6 +4,10 @@ on:
   schedule:
     - cron: "0 14 * * *"     # daily 14:00 UTC
   workflow_dispatch:          # manual run from the Actions tab
+    inputs:
+      day:
+        description: "Queue day to publish (blank = today's schedule)"
+        required: false
 
 permissions:
   contents: write             # to commit the queue state back
@@ -24,6 +28,7 @@ jobs:
           PINTEREST_BOARDS: ${{ secrets.PINTEREST_BOARDS }}
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          PUBLISH_DAY: ${{ inputs.day }}
         run: python publish.py
 
       - name: Commit queue state
