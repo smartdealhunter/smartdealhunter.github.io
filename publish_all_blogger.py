@@ -89,9 +89,26 @@ def main():
 
     tok = access_token(env)
     blog = env["BLOGGER_BLOG_ID"]
+
+    # idempotency: anything already on the blog counts as done, so a crashed or
+    # cancelled run can never republish the same post twice
+    existing = set()
+    try:
+        with urllib.request.urlopen(urllib.request.Request(
+                f"{API}/blogs/{blog}/posts?maxResults=100&status=live&fetchBodies=false",
+                headers={"Authorization": f"Bearer {tok}"}), timeout=40) as r:
+            existing = {i["title"].strip().lower() for i in json.loads(r.read().decode()).get("items", [])}
+        print(f"already on blog: {len(existing)} posts")
+    except Exception as e:
+        print(f"warning: could not list existing posts ({e}) — continuing")
+
     ok = fail = 0
     for i, r in enumerate(todo, 1):
         sent_this = False
+        if r["title"].strip().lower() in existing:
+            print(f"{i:>2}/{len(todo)} skip  already published: {r['title'][:52]}", flush=True)
+            r["status"] = "sent"; ok += 1
+            continue
         payload = {"kind": "blogger#post", "title": r["title"][:150],
                    "content": content_for(r), "labels": ["buying guides"]}
         for attempt in range(1, 5):
