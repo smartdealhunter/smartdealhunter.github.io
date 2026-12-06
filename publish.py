@@ -143,6 +143,8 @@ def post_bluesky(row, cfg, dry):
         return "dry", (f"createRecord text={len(text)}c img={os.path.getsize(img)//1024}KB "
                        f"handle={cfg.get('BLUESKY_HANDLE','(not set)')}")
 
+    if not cfg.get("BLUESKY_HANDLE") or not cfg.get("BLUESKY_APP_PASSWORD"):
+        return "skip", "BLUESKY_HANDLE / BLUESKY_APP_PASSWORD not set"
     st, session = xrpc("com.atproto.server.createSession",
                        {"identifier": cfg["BLUESKY_HANDLE"], "password": cfg["BLUESKY_APP_PASSWORD"]})
     if st != 200 or "accessJwt" not in session:
