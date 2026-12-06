@@ -18,13 +18,24 @@ TOKEN = "https://oauth2.googleapis.com/token"
 API = "https://www.googleapis.com/blogger/v3"
 
 
+KEYS = ("BLOGGER_BLOG_ID", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "GOOGLE_REFRESH_TOKEN")
+
+
 def load_env():
+    """File first (local), then environment (CI secrets) — env wins."""
     env = {}
-    for line in open(ENV, encoding="utf-8"):
-        line = line.strip()
-        if line and not line.startswith("#") and "=" in line:
-            k, v = line.split("=", 1)
-            env[k.strip()] = v.strip().strip('"').strip("'")
+    if os.path.exists(ENV):
+        for line in open(ENV, encoding="utf-8"):
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                k, v = line.split("=", 1)
+                env[k.strip()] = v.strip().strip('"').strip("'")
+    for k in KEYS:
+        if os.environ.get(k):
+            env[k] = os.environ[k]
+    missing = [k for k in KEYS if not env.get(k)]
+    if missing:
+        raise SystemExit(f"missing credentials: {', '.join(missing)}")
     return env
 
 
