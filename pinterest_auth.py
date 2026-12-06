@@ -103,11 +103,21 @@ def main():
     except Exception:
         pass
 
-    print("waiting for approval (5 minutes)...")
-    srv = HTTPServer(("127.0.0.1", 8766), H); srv.timeout = 2
-    start = time.time()
-    while not held and time.time() - start < 300:
-        srv.handle_request()
+    if "--manual" in sys.argv:
+        print("Paste the FULL url your browser landed on after approving (it contains ?code=...):")
+        pasted = input("> ").strip()
+        m = re.search(r"[?&]code=([^&]+)", pasted)
+        if m:
+            held["code"] = m.group(1)
+            print("code captured")
+        else:
+            print("no ?code= found in that url")
+    else:
+        print("waiting for approval (5 minutes)...")
+        srv = HTTPServer(("127.0.0.1", 8766), H); srv.timeout = 2
+        start = time.time()
+        while not held and time.time() - start < 300:
+            srv.handle_request()
 
     if "code" not in held:
         err = held.get("error", "timed out")
