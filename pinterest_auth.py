@@ -27,6 +27,8 @@ AUTH = "https://www.pinterest.com/oauth/"
 TOKEN = "https://api.pinterest.com/v5/oauth/token"
 API = "https://api.pinterest.com/v5"
 SCOPES = "pins:write,boards:read,boards:write"
+WANTED_BOARDS = ["Espresso at Home", "Workshop & Power Tools", "Kitchen Appliances",
+                 "Home Improvement", "Car Gear & Dash Cams"]
 held = {}
 
 
@@ -151,6 +153,25 @@ def main():
         bookmark = data.get("bookmark")
         if not bookmark:
             break
+
+    # create any board the queue needs but the account does not have yet
+    missing = [b for b in WANTED_BOARDS if b not in boards]
+    if missing:
+        print(f"\ncreating {len(missing)} missing board(s): {', '.join(missing)}")
+        for name in missing:
+            try:
+                req_b = urllib.request.Request(f"{API}/boards",
+                                               data=json.dumps({"name": name, "description": ""}).encode(),
+                                               headers={"Authorization": f"Bearer {access}",
+                                                        "Content-Type": "application/json"}, method="POST")
+                with urllib.request.urlopen(req_b, timeout=30) as r:
+                    nb = json.loads(r.read().decode())
+                    boards[nb.get("name", name)] = nb.get("id", "")
+                    print(f"   created: {nb.get('name')} -> {nb.get('id')}")
+            except urllib.error.HTTPError as e:
+                print(f"   could not create '{name}': HTTP {e.code} {e.read().decode('utf-8','ignore')[:120]}")
+            except Exception as e:
+                print(f"   could not create '{name}': {e}")
 
     print(f"\nboards found: {len(boards)}")
     for name, bid in boards.items():
