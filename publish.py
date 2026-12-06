@@ -36,7 +36,8 @@ def load_env():
                 k, v = line.split("=", 1)
                 cfg[k.strip()] = v.strip().strip('"').strip("'")
     for k in ("PINTEREST_TOKEN", "PINTEREST_BOARDS", "FB_PAGE_ID", "FB_PAGE_TOKEN",
-              "BLUESKY_HANDLE", "BLUESKY_APP_PASSWORD"):
+              "BLUESKY_HANDLE", "BLUESKY_APP_PASSWORD", "BLOGGER_BLOG_ID", "GOOGLE_CLIENT_ID",
+              "GOOGLE_CLIENT_SECRET", "GOOGLE_REFRESH_TOKEN"):
         if os.environ.get(k):
             cfg[k] = os.environ[k]
     return cfg
@@ -180,6 +181,91 @@ def post_bluesky(row, cfg, dry):
     return ("sent" if st == 200 else "failed"), f"HTTP {st} {str(body)[:160]}"
 
 
+
+# ---------------- Blogger (Google index, free) ----------------
+
+GOOGLE_TOKEN = "https://oauth2.googleapis.com/token"
+BLOGGER_API = "https://www.googleapis.com/blogger/v3"
+AMZ_DISC = ("As an Amazon Associate I earn from qualifying purchases. Links in this post are "
+            "affiliate links: buying through them costs you nothing extra and may earn a commission.")
+
+DISCLOSURE_HTML = (
+    '<p style="font-size:13px;color:#666;border-left:3px solid #0b6b4f;padding:6px 12px;background:#f7faf8">'
+    + AMZ_DISC + '</p>')
+
+
+def google_access_token(cfg, dry):
+    if dry:
+        return "(dry-run token)"
+    body = urllib.parse.urlencode({
+        "client_id": cfg["GOOGLE_CLIENT_ID"],
+        "client_secret": cfg["GOOGLE_CLIENT_SECRET"],
+        "refresh_token": cfg["GOOGLE_REFRESH_TOKEN"],
+        "grant_type": "refresh_token",
+    }).encode()
+    req = urllib.request.Request(GOOGLE_TOKEN, data=body,
+                                 headers={"Content-Type": "application/x-www-form-urlencoded"},
+                                 method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return json.loads(r.read().decode()).get("access_token")
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"token HTTP {e.code}: {e.read().decode('utf-8','ignore')[:200]}")
+
+
+def blogger_content(row):
+    """Short excerpt that links back — never the full page. Duplicate HTML would compete
+    with the canonical version on the site, so this is deliberately a summary."""
+    cfg_path = os.path.join(ROOT, "config.json")
+    lede = ""
+    try:
+        cfg = json.load(open(cfg_path, encoding="utf-8"))
+        sub = [p for p in row["link"].rstrip("/").split("/") if p][-1]
+        lede = cfg.get("sub_lede", {}).get(sub, "")
+    except Exception:
+        pass
+    return f"""{DISCLOSURE_HTML}
+<p>{row["description"]}</p>
+<p>{lede}</p>
+<p><strong><a href="{row["link"]}">Read the full comparison and current picks &rarr;</a></strong></p>
+<p style="font-size:13px;color:#666">Every product we recommend carries its published specification,
+the reason it made the shortlist, the buyer it does not suit, and the failure buyers keep reporting.
+Where we have not used a product ourselves, we say so instead of inventing a testing story.</p>
+<p style="font-size:12px;color:#888">Product prices and availability are accurate as of the date and
+time indicated and are subject to change.</p>"""
+
+
+def post_blogger(row, cfg, dry):
+    blog_id = cfg.get("BLOGGER_BLOG_ID")
+    if dry and not blog_id:
+        blog_id = "(blog id not set)"
+    if not blog_id:
+        return "skip", "BLOGGER_BLOG_ID missing"
+    if not dry and not all(cfg.get(k) for k in ("GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "GOOGLE_REFRESH_TOKEN")):
+        return "skip", "Google OAuth credentials missing"
+    content = blogger_content(row)
+    payload = {"kind": "blogger#post", "title": row["title"][:150],
+               "content": content, "labels": ["buying guides"]}
+    if dry:
+        return "dry", (f"POST /blogs/{blog_id}/posts/ {len(content)}c html "
+                       f"title='{row['title'][:38]}'")
+    try:
+        token = google_access_token(cfg, dry)
+    except Exception as e:
+        return "failed", str(e)[:200]
+    req = urllib.request.Request(f"{BLOGGER_API}/blogs/{blog_id}/posts/", data=json.dumps(payload).encode(),
+                                 headers={"Authorization": f"Bearer {token}",
+                                          "Content-Type": "application/json"}, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=45) as r:
+            out = json.loads(r.read().decode())
+            return "sent", f"HTTP {r.status} {out.get('url','')[:80]}"
+    except urllib.error.HTTPError as e:
+        return "failed", f"HTTP {e.code} {e.read().decode('utf-8','ignore')[:200]}"
+    except Exception as e:
+        return "failed", f"{type(e).__name__}: {e}"
+
+
 def main():
     dry = "--dry-run" in sys.argv
     day = None
@@ -201,7 +287,8 @@ def main():
 
     results = []
     for r in due:
-        route = {"pinterest": post_pin, "facebook_page": post_fb, "bluesky": post_bluesky}
+        route = {"pinterest": post_pin, "facebook_page": post_fb, "bluesky": post_bluesky,
+                 "blogger": post_blogger}
         fn = route.get(r["channel"])
         if not fn:
             print(f"  [skip  ] unknown channel {r['channel']}")
