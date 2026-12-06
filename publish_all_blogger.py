@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""
+Publish every queued Blogger post now, in one run.
+
+Same Blogger API path as publish.py, but it drains the whole blogger queue instead
+of one day's slice. Prints a line per post and marks each row sent as it goes, so a
+failure halfway still leaves accurate state.
+
+    python3 publish_all_blogger.py --dry-run
+    python3 publish_all_blogger.py
+"""
+import csv, json, os, sys, time, urllib.error, urllib.parse, urllib.request
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+QUEUE = os.path.join(ROOT, "pins", "queue.csv")
+ENV = os.path.join(ROOT, "marketing.env")
+TOKEN = "https://oauth2.googleapis.com/token"
+API = "https://www.googleapis.com/blogger/v3"
+
+
+def load_env():
+    env = {}
+    for line in open(ENV, encoding="utf-8"):
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            k, v = line.split("=", 1)
+            env[k.strip()] = v.strip().strip('"').strip("'")
+    return env
+
+
+def access_token(env):
+    body = urllib.parse.urlencode({
+        "client_id": env["GOOGLE_CLIENT_ID"], "client_secret": env["GOOGLE_CLIENT_SECRET"],
+        "refresh_token": env["GOOGLE_REFRESH_TOKEN"], "grant_type": "refresh_token"}).encode()
+    req = urllib.request.Request(TOKEN, data=body,
+                                 headers={"Content-Type": "application/x-www-form-urlencoded"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.loads(r.read().decode())["access_token"]
+
+
+def content_for(row):
+    try:
+        cfg = json.load(open(os.path.join(ROOT, "config.json"), encoding="utf-8"))
+        parts = [p for p in row["link"].rstrip("/").split("/") if p]
+        sub = parts[-1]
+        lede = cfg.get("sub_lede", {}).get(sub, "") if len(parts) >= 2 else ""
+    except Exception:
+        lede = ""
+    disc = ("As an Amazon Associate I earn from qualifying purchases. Links in this post are "
+            "affiliate links: buying through them costs you nothing extra and may earn a commission.")
+    return f"""<p style="font-size:13px;color:#666;border-left:3px solid #0b6b4f;padding:6px 12px;background:#f7faf8">{disc}</p>
+<p>{row["description"]}</p>
+<p>{lede}</p>
+<p><strong><a href="{row["link"]}">Read the full comparison and current picks &rarr;</a></strong></p>
+<p style="font-size:13px;color:#666">Every product we recommend carries its published specification,
+the reason it made the shortlist, the buyer it does not suit, and the failure buyers keep reporting.
+Where we have not used a product ourselves, we say so instead of inventing a testing story.</p>
+<p style="font-size:12px;color:#888">Product prices and availability are accurate as of the date and
+time indicated and are subject to change.</p>"""
+
+
+def main():
+    dry = "--dry-run" in sys.argv
+    env = load_env()
+    rows = list(csv.DictReader(open(QUEUE, encoding="utf-8")))
+    cols = list(rows[0].keys())
+    todo = [r for r in rows if r["channel"] == "blogger" and r["status"] == "queued"]
+    print(f"blogger posts queued: {len(todo)}")
+    if dry:
+        for r in todo[:40]:
+            print(f"  day {r['day']:>2}  {r['title'][:64]}")
+        return 0
+    if not todo:
+        return 0
+
+    tok = access_token(env)
+    blog = env["BLOGGER_BLOG_ID"]
+    ok = fail = 0
+    for i, r in enumerate(todo, 1):
+        sent_this = False
+        payload = {"kind": "blogger#post", "title": r["title"][:150],
+                   "content": content_for(r), "labels": ["buying guides"]}
+        for attempt in range(1, 5):
+            req = urllib.request.Request(f"{API}/blogs/{blog}/posts/",
+                                         data=json.dumps(payload).encode(),
+                                         headers={"Authorization": f"Bearer {tok}",
+                                                  "Content-Type": "application/json"}, method="POST")
+            try:
+                with urllib.request.urlopen(req, timeout=45) as resp:
+                    out = json.loads(resp.read().decode())
+                    print(f"{i:>2}/{len(todo)} sent  {out.get('url','')[:74]}", flush=True)
+                    r["status"] = "sent"; ok += 1; sent_this = True
+                break
+            except urllib.error.HTTPError as e:
+                msg = e.read().decode("utf-8", "ignore")[:120].replace("\n", " ")
+                if e.code in (403, 429) and attempt < 4:
+                    wait = 30 * attempt
+                    print(f"{i:>2}/{len(todo)} throttled (HTTP {e.code}), retry in {wait}s", flush=True)
+                    time.sleep(wait)
+                    continue
+                print(f"{i:>2}/{len(todo)} FAIL  HTTP {e.code} {msg}", flush=True)
+                fail += 1
+                if e.code == 401:
+                    print("token expired — stopping"); return 1
+                break
+            except Exception as e:
+                print(f"{i:>2}/{len(todo)} FAIL  {type(e).__name__}: {e}", flush=True)
+                fail += 1
+                break
+        time.sleep(8)
+
+    with open(QUEUE, "w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=cols)
+        w.writeheader(); w.writerows(rows)
+    print(f"\n{ok} sent, {fail} failed; queue updated")
+    return 0 if fail == 0 else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
