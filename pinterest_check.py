@@ -59,6 +59,7 @@ def main():
         print(f"boards   : HTTP {st} {str(boards)[:180]}")
         return 1
 
+    boards = boards if isinstance(boards, dict) else {}
     items = boards.get("items", [])
     names = {b.get("name"): b.get("id") for b in items}
     print(f"boards   : {len(items)}")
