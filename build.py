@@ -256,6 +256,37 @@ exclusions is a sales page, not a review.</p>
 this site is smaller than it could be — and why it is indexed.</p>
 """))
 
+    write("privacy.html", page("Privacy policy", 
+        "What this site collects, what it does not, and how affiliate links are handled.", "privacy.html", f"""
+<p class="disc">{esc(DISCLOSURE)}</p>
+<h1>Privacy policy</h1>
+<p class="lede">Short version: this site does not ask you for anything, does not run advertising
+trackers of its own, and does not build a profile of you.</p>
+<h2>What is collected</h2>
+<p>Nothing that identifies you is collected by this site. There are no accounts, no comment
+forms, no newsletter sign-up and no contact form on these pages. The site is served as static
+files by GitHub Pages, which — like any web host — receives the request your browser makes,
+including your IP address, for the purpose of delivering the page and protecting the service.</p>
+<h2>Cookies</h2>
+<p>This site sets no cookies. Amazon sets its own cookies when you follow an affiliate link, and
+that is governed by Amazon's privacy notice, not this one.</p>
+<h2>Affiliate links</h2>
+<p>Outbound links to Amazon carry an affiliate identifier, which tells Amazon that the visit came
+from this site so that a commission can be paid on a resulting purchase. That identifier does not
+reveal your identity to this site; this site has no way to see what you bought or whether you
+bought anything.</p>
+<h2>Third parties</h2>
+<p>Amazon: product pages, images and the affiliate programme. GitHub: hosting and page delivery.
+No other third-party scripts, fonts, pixels or analytics are loaded from these pages.</p>
+<h2>Your rights</h2>
+<p>Because no personal data is stored here, there is nothing to request, export or delete. If you
+believe a page has collected something, describe it and it will be investigated.</p>
+<h2>Children</h2>
+<p>These pages are not directed at children and collect no data from anyone.</p>
+<h2>Changes</h2>
+<p>If this policy changes, the date below changes with it. Last updated {date.today().isoformat()}.</p>
+"""))
+
     write("about.html", page("About " + SITE, "Who runs this site and how it is funded.",
         "about.html", f"""
 <p class="disc">{esc(DISCLOSURE)}</p>
