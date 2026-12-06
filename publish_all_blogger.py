@@ -61,11 +61,14 @@ time indicated and are subject to change.</p>"""
 
 def main():
     dry = "--dry-run" in sys.argv
+    limit = 3
+    if "--limit" in sys.argv:
+        limit = int(sys.argv[sys.argv.index("--limit") + 1])
     env = load_env()
     rows = list(csv.DictReader(open(QUEUE, encoding="utf-8")))
     cols = list(rows[0].keys())
-    todo = [r for r in rows if r["channel"] == "blogger" and r["status"] == "queued"]
-    print(f"blogger posts queued: {len(todo)}")
+    todo = [r for r in rows if r["channel"] == "blogger" and r["status"] == "queued"][:limit]
+    print(f"publishing up to {limit} of the queued blogger posts")
     if dry:
         for r in todo[:40]:
             print(f"  day {r['day']:>2}  {r['title'][:64]}")
