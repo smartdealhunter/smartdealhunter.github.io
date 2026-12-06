@@ -173,7 +173,23 @@ def main():
         srv.handle_request()
 
     if "code" not in code_holder:
-        print("no code received:", code_holder.get("error", "timed out"))
+        err = code_holder.get("error", "timed out")
+        print("no code received:", err)
+        if err == "access_denied":
+            print("""
+403 access_denied — the Google account you signed in with is not a test user
+on this OAuth app. Fix in 3 clicks:
+
+  console.cloud.google.com -> APIs & Services -> OAuth consent screen
+  -> Audience (or "Test users") -> + ADD USERS -> paste the exact Gmail you
+     sign in with -> Save -> wait ~60 s -> run this command again
+
+Notes:
+  - "Publishing status: Testing" is fine. You do not need to publish or verify.
+  - If you signed in with a different Gmail than the one that owns the project,
+    that Gmail must be added to the list, not the owner.
+  - Up to 100 test users are allowed; the token still works indefinitely after
+    the first consent.""")
         return 3
 
     body = urllib.parse.urlencode({
