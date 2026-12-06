@@ -29,6 +29,50 @@ BLOG_ID_DEFAULT = "6567708631395571788"
 code_holder = {}
 
 
+
+import re as _re
+
+ID_RE = _re.compile(r"^\d{10,}-[a-z0-9_-]{10,}\.apps\.googleusercontent\.com$")
+SECRET_RE = _re.compile(r"^GOCSPX-[A-Za-z0-9_-]{20,}$")
+
+
+def mask(v):
+    if not v:
+        return "(empty)"
+    if len(v) <= 14:
+        return v[:3] + "..." + v[-2:]
+    return f"{v[:14]}...{v[-9:]} ({len(v)} chars)"
+
+
+def validate_credentials(cid, sec):
+    """Catch the four mistakes before Google returns invalid_client."""
+    problems = []
+    cid_s, sec_s = cid.strip(), sec.strip()
+
+    if cid != cid_s or sec != sec_s:
+        problems.append("value has leading/trailing whitespace — copy again without spaces")
+    if (cid_s.startswith(("'", '"')) or cid_s.endswith(("'", '"'))):
+        problems.append("value still has quotes around it — paste the raw value only")
+
+    if sec_s.startswith("GOCSPX-") and not cid_s.startswith("GOCSPX-"):
+        pass  # normal shape
+    if cid_s.startswith("GOCSPX-"):
+        problems.append("the CLIENT ID slot holds a client SECRET (GOCSPX-...) — arguments are swapped")
+    if sec_s.endswith(".apps.googleusercontent.com") and not cid_s.endswith(".apps.googleusercontent.com"):
+        problems.append("the CLIENT SECRET slot holds the client ID — arguments are swapped")
+    if not ID_RE.match(cid_s):
+        problems.append("CLIENT ID is not in the expected form: 123456789012-abc123.apps.googleusercontent.com")
+        if cid_s.isdigit():
+            problems.append("  -> looks like a PROJECT NUMBER or a blog id, not a client id")
+        elif cid_s.endswith("apps.googleusercontent.com") and "-" not in cid_s.split(".")[0]:
+            problems.append("  -> missing the '-xxxxxxxx' suffix after the dash")
+    if not SECRET_RE.match(sec_s):
+        problems.append("CLIENT SECRET is not in the expected form: GOCSPX-xxxxxxxxxxxxxxxxxxxx")
+        if not sec_s.startswith("GOCSPX-"):
+            problems.append("  -> the secret always starts with GOCSPX- ; this is something else")
+    return problems, cid_s, sec_s
+
+
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
@@ -97,6 +141,17 @@ def main():
 
     print("=== Blogger authorisation ===")
     print(f"blog id : {blog}")
+    print(f"client id  : {mask(cid)}")
+    print(f"client secret: {mask(sec)}")
+    problems, cid, sec = validate_credentials(cid, sec)
+    if problems:
+        print("\nSTOPPED before calling Google — the credential is malformed:")
+        for pr in problems:
+            print("  x", pr)
+        print("\nRe-copy from: console.cloud.google.com -> APIs & Services -> Credentials")
+        print("             -> OAuth 2.0 Client IDs -> the row with type 'Desktop app'")
+        return 2
+    print("format: OK")
     print("\nStarting local server on", REDIRECT)
     srv = HTTPServer(("127.0.0.1", 8765), Handler)
     srv.timeout = 1
