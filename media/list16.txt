@@ -1,0 +1,13 @@
+file 'frames16/af-1.png'
+duration 11.81
+file 'frames16/af-2.png'
+duration 19.14
+file 'frames16/af-3.png'
+duration 13.03
+file 'frames16/af-4.png'
+duration 8.96
+file 'frames16/af-5.png'
+duration 17.1
+file 'frames16/af-6.png'
+duration 11.4
+file 'frames16/af-6.png'

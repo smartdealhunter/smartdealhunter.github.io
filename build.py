@@ -277,7 +277,17 @@ reveal your identity to this site; this site has no way to see what you bought o
 bought anything.</p>
 <h2>Third parties</h2>
 <p>Amazon: product pages, images and the affiliate programme. GitHub: hosting and page delivery.
+YouTube and Google: video hosting for our product videos, described below.
 No other third-party scripts, fonts, pixels or analytics are loaded from these pages.</p>
+<h2>YouTube API Services</h2>
+<p>We use YouTube API Services to publish and manage product videos on our YouTube channel.
+By using that channel you are agreeing to the
+<a href="https://www.youtube.com/t/terms" rel="nofollow noopener" target="_blank">YouTube Terms of Service</a>,
+and Google handles that data under the
+<a href="http://www.google.com/policies/privacy" rel="nofollow noopener" target="_blank">Google Privacy Policy</a>.
+This site does not collect data about video viewers, does not store viewing history, and does not use
+YouTube data for advertising or profiling. Video descriptions and pinned comments contain the same
+affiliate links described above, and the same commission disclosure.</p>
 <h2>Your rights</h2>
 <p>Because no personal data is stored here, there is nothing to request, export or delete. If you
 believe a page has collected something, describe it and it will be investigated.</p>

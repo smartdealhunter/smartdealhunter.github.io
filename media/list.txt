@@ -1,0 +1,11 @@
+file 'frames/air-fryers-1.png'
+duration 8.34
+file 'frames/air-fryers-2.png'
+duration 13.1
+file 'frames/air-fryers-3.png'
+duration 13.1
+file 'frames/air-fryers-4.png'
+duration 12.51
+file 'frames/air-fryers-5.png'
+duration 12.51
+file 'frames/air-fryers-5.png'
