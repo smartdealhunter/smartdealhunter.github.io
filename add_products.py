@@ -1,0 +1,68 @@
+"""Append harvested bestseller products to data/products.csv (listed-tier rows)."""
+import csv, json, os, re
+
+BASE = os.path.dirname(os.path.abspath(__file__))
+CSV = os.path.join(BASE, "data", "products.csv")
+HARVEST = os.path.join(BASE, "data", "bs2", "harvest.json")
+
+NODES = {
+    "17659095011": ("kitchen", "air-fryers"),
+    "289914":      ("kitchen", "blenders"),
+    "7740213011":  ("kitchen", "coffee-makers"),
+    "289920":      ("kitchen", "food-processors"),
+    "678540011":   ("kitchen", "rice-cookers"),
+    "3117954011":  ("kitchen", "pressure-cookers"),
+    "289933":      ("kitchen", "toaster-ovens"),
+    "289940":      ("kitchen", "slow-cookers"),
+    "510106":      ("home", "vacuums"),
+    "1063252":     ("home", "bedding"),
+    "3610841":     ("home", "storage"),
+    "2975326011":  ("pet", "dog-beds"),
+    "10981291":    ("auto", "car-accessories"),
+    "1077068":     ("auto", "car-electronics"),
+}
+
+FIELDS = ["asin", "name", "category", "subcategory", "brand", "specs", "angle",
+          "for_who", "skip_if", "complaints", "rank", "verified", "image_url",
+          "source_url", "stars"]
+
+
+def brand_of(name):
+    m = re.match(r"^([A-Za-z][A-Za-z&'.-]*(?:\s+[A-Za-z&'.-]+)?)", name)
+    return m.group(1).strip() if m else ""
+
+
+def main():
+    rows = list(csv.DictReader(open(CSV, encoding="utf-8")))
+    have = {r["asin"] for r in rows}
+    harvest = json.load(open(HARVEST, encoding="utf-8"))
+    added = 0
+    for node, items in harvest.items():
+        if node not in NODES:
+            print(f"skip unmapped node {node}")
+            continue
+        cat, sub = NODES[node]
+        for it in items:
+            if it["asin"] in have:
+                continue
+            have.add(it["asin"])
+            rows.append({
+                "asin": it["asin"], "name": it["name"], "category": cat,
+                "subcategory": sub, "brand": brand_of(it["name"]), "specs": "",
+                "angle": "", "for_who": "", "skip_if": "", "complaints": "",
+                "rank": it["rank"], "verified": "y",
+                "image_url": it["image_url"],
+                "source_url": f"https://www.amazon.com/dp/{it['asin']}",
+                "stars": it["stars"],
+            })
+            added += 1
+    with open(CSV, "w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=FIELDS)
+        w.writeheader()
+        for r in rows:
+            w.writerow({k: r.get(k, "") for k in FIELDS})
+    print(f"added {added} rows — total {len(rows)}")
+
+
+if __name__ == "__main__":
+    main()
