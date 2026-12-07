@@ -133,14 +133,13 @@ def xrpc(method, payload, token=None, timeout=40):
 
 def post_bluesky(row, cfg, dry):
     """Free AT Protocol posting: handle + app password, no API key, no approval."""
-    img = os.path.join(ROOT, row["image"])
-    if not os.path.exists(img):
-        return "skip", f"missing image {row['image']}"
+    img = os.path.join(ROOT, row["image"]) if row.get("image") else ""
+    has_img = bool(img) and os.path.exists(img)
     text = f"{row['title']}\n\n{row['link']}"
     if len(text) > 290:
         text = f"{row['title'][:210]}\n\n{row['link']}"
     if dry:
-        return "dry", (f"createRecord text={len(text)}c img={os.path.getsize(img)//1024}KB "
+        return "dry", (f"createRecord text={len(text)}c img={'yes' if has_img else 'none'} "
                        f"handle={cfg.get('BLUESKY_HANDLE','(not set)')}")
 
     if not cfg.get("BLUESKY_HANDLE") or not cfg.get("BLUESKY_APP_PASSWORD"):
@@ -151,16 +150,18 @@ def post_bluesky(row, cfg, dry):
         return "failed", f"login HTTP {st} {str(session)[:160]}"
     token, did = session["accessJwt"], session["did"]
 
-    # upload the image as a blob
-    body = open(img, "rb").read()
-    req = urllib.request.Request(f"{BSKY}/com.atproto.repo.uploadBlob", data=body,
-                                 headers={"Authorization": f"Bearer {token}",
-                                          "Content-Type": "image/png"}, method="POST")
-    try:
-        with urllib.request.urlopen(req, timeout=90) as r:
-            blob = json.loads(r.read().decode())["blob"]
-    except Exception as e:
-        return "failed", f"uploadBlob {type(e).__name__}: {e}"
+    # upload the image as a blob (optional — text-only posts are fine on Bluesky)
+    blob = None
+    if has_img:
+        body = open(img, "rb").read()
+        req = urllib.request.Request(f"{BSKY}/com.atproto.repo.uploadBlob", data=body,
+                                     headers={"Authorization": f"Bearer {token}",
+                                              "Content-Type": "image/png"}, method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=90) as r:
+                blob = json.loads(r.read().decode())["blob"]
+        except Exception as e:
+            return "failed", f"uploadBlob {type(e).__name__}: {e}"
 
     # make the URL clickable: facets need UTF-8 byte offsets
     idx = text.find(row["link"])
@@ -172,9 +173,10 @@ def post_bluesky(row, cfg, dry):
 
     record = {"$type": "app.bsky.feed.post", "text": text,
               "createdAt": row.get("_now") or __import__("datetime").datetime.utcnow()
-                            .strftime("%Y-%m-%dT%H:%M:%S.000Z"),
-              "embed": {"$type": "app.bsky.embed.images",
-                        "images": [{"alt": row["title"][:200], "image": blob}]}}
+                            .strftime("%Y-%m-%dT%H:%M:%S.000Z")}
+    if blob:
+        record["embed"] = {"$type": "app.bsky.embed.images",
+                           "images": [{"alt": row["title"][:200], "image": blob}]}
     if facet:
         record["facets"] = facet
 
