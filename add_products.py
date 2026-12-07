@@ -20,6 +20,33 @@ NODES = {
     "2975326011":  ("pet", "dog-beds"),
     "10981291":    ("auto", "car-accessories"),
     "1077068":     ("auto", "car-electronics"),
+    # --- batch 2: kitchen ---
+    "289917":      ("kitchen", "bread-machines"),
+    "289919":      ("kitchen", "indoor-grills"),
+    "289926":      ("kitchen", "juicers"),
+    "289935":      ("kitchen", "microwave-ovens"),
+    "289942":      ("kitchen", "waffle-irons"),
+    "678541011":   ("kitchen", "steamers"),
+    "3117951011":  ("kitchen", "hot-pots"),
+    "23944791011": ("kitchen", "electric-utensils"),
+    "13838451":    ("kitchen", "countertop-burners"),
+    "678542011":   ("kitchen", "compact-refrigerators"),
+    "7956268011":  ("kitchen", "soda-makers"),
+    "289924":      ("kitchen", "ice-cream-makers"),
+    "289941":      ("kitchen", "specialty-appliances"),
+    # --- batch 2: home ---
+    "3206324011":  ("home", "heating-cooling"),
+    "1063278":     ("home", "home-decor"),
+    "3736081":     ("home", "wall-decor"),
+    "510240":      ("home", "irons-steamers"),
+    "1063236":     ("home", "bath"),
+    "1063306":     ("home", "furniture"),
+    # --- batch 2: pet ---
+    "2975400011":  ("pet", "dog-crates"),
+    "2975351011":  ("pet", "pet-feeding"),
+    "2975420011":  ("pet", "pet-training"),
+    "17440052011": ("pet", "pet-cameras"),
+    "2975362011":  ("pet", "pet-grooming"),
 }
 
 FIELDS = ["asin", "name", "category", "subcategory", "brand", "specs", "angle",
