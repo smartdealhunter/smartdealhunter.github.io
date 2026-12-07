@@ -286,8 +286,12 @@ def main():
         return 0
 
     rows = list(csv.DictReader(open(QUEUE, encoding="utf-8")))
-    due = [r for r in rows if int(r["day"]) == today and r["status"] == "queued"]
-    print(f"day {today}: {len(due)} post(s) due")
+    chan = None
+    if "--channel" in sys.argv:
+        chan = sys.argv[sys.argv.index("--channel") + 1]
+    due = [r for r in rows if int(r["day"]) == today and r["status"] == "queued"
+           and (not chan or r["channel"] == chan)]
+    print(f"day {today}: {len(due)} post(s) due" + (f" for {chan}" if chan else ""))
     if not dry and not cfg:
         print("\nNo marketing.env found. Create it with PINTEREST_TOKEN and friends.")
         return 2
