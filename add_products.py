@@ -81,6 +81,38 @@ NODES = {
     "3741521":     ("kitchen", "wine-cellars"),
     "2686378011":  ("kitchen", "kegerators"),
     "3206325011":  ("home", "kids-home"),
+    # --- batch 4: beauty (Pinterest's top vertical) ---
+    "11057241":    ("beauty", "hair-care"),
+    "11058281":    ("beauty", "makeup"),
+    "11060451":    ("beauty", "skin-care"),
+    "11056591":    ("beauty", "fragrance"),
+    "17242866011": ("beauty", "foot-hand-nail"),
+    "3777891":     ("beauty", "personal-care"),
+    "3778591":     ("beauty", "shave-hair-removal"),
+    "15144566011": ("beauty", "salon-spa"),
+    # --- batch 4: home improvement ---
+    "495224":      ("diy", "lighting-ceiling-fans"),
+    "511228":      ("diy", "hardware"),
+    "228899":      ("diy", "paint-supplies"),
+    "3754161":     ("diy", "kitchen-bath-fixtures"),
+    "13400631":    ("diy", "storage-organization"),
+    "3180231":     ("diy", "safety-security"),
+    "495266":      ("diy", "electrical"),
+    "553244":      ("diy", "measuring-layout"),
+    # --- batch 4: toys ---
+    "166220011":   ("toys", "games"),
+    "166092011":   ("toys", "building-toys"),
+    "166359011":   ("toys", "puzzles"),
+    "166057011":   ("toys", "arts-crafts"),
+    "166269011":   ("toys", "learning-education"),
+    "166118011":   ("toys", "dolls"),
+    "6925830011":  ("toys", "rc-vehicles"),
+    "166164011":   ("toys", "kids-electronics"),
+    # --- batch 4: office ---
+    "1069242":     ("office", "office-supplies"),
+    "1069102":     ("office", "office-furniture"),
+    "172574":      ("office", "office-electronics"),
+    "12899801":    ("office", "education-crafts"),
 }
 
 FIELDS = ["asin", "name", "category", "subcategory", "brand", "specs", "angle",

@@ -1,0 +1,59 @@
+{
+ "hi": {
+  "120225786011": "Air Tools",
+  "13397451": "Appliances",
+  "551240": "Building Supplies",
+  "495266": "Electrical",
+  "511228": "Hardware",
+  "3754161": "Kitchen & Bath Fixtures",
+  "495224": "Lighting & Ceiling Fans",
+  "553244": "Measuring & Layout Tools",
+  "228899": "Paint, Wall Treatments & Supplies",
+  "13749581": "Plumbing",
+  "328182011": "Power & Hand Tools",
+  "3180231": "Safety & Security",
+  "13400631": "Storage & Home Organization"
+ },
+ "beauty": {
+  "17242866011": "Foot, Hand & Nail Care",
+  "11056591": "Fragrance",
+  "120225719011": "Gift Sets",
+  "11057241": "Hair Care",
+  "11058281": "Makeup",
+  "3777891": "Personal Care",
+  "15144566011": "Salon & Spa Equipment",
+  "3778591": "Shave & Hair Removal",
+  "11060451": "Skin Care",
+  "11062741": "Tools & Accessories"
+ },
+ "office-products": {
+  "12899801": "Education & Crafts",
+  "1068972": "Envelopes, Mailers & Shipping Supplies",
+  "172574": "Office Electronics",
+  "1069102": "Office Furniture & Accessories",
+  "1068956": "Office Lighting",
+  "1069242": "Office Supplies",
+  "1069254": "Presentation Boards"
+ },
+ "toys-and-games": {
+  "166057011": "Arts & Crafts",
+  "196601011": "Baby & Toddler Toys",
+  "166092011": "Building Toys",
+  "19431275011": "Collectible Toys",
+  "166118011": "Dolls & Accessories",
+  "166316011": "Dress Up & Pretend Play",
+  "166220011": "Games & Accessories",
+  "166164011": "Kids' Electronics",
+  "166269011": "Learning & Education",
+  "166027011": "Novelty & Gag Toys",
+  "1266203011": "Party Supplies",
+  "166333011": "Puppets & Puppet Theaters",
+  "166359011": "Puzzles",
+  "6925830011": "Remote & App Controlled Vehicles & Parts",
+  "166420011": "Sports & Outdoor Play",
+  "166461011": "Stuffed Animals & Plush Toys",
+  "165993011": "Toy Figures & Playsets",
+  "256994011": "Tricycles, Scooters & Wagons",
+  "23539911011": "Vehicles"
+ }
+}

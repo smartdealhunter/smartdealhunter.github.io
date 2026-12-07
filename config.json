@@ -43,6 +43,22 @@
     {
       "slug": "fitness",
       "label": "Fitness & outdoor"
+    },
+    {
+      "slug": "beauty",
+      "label": "Beauty & personal care"
+    },
+    {
+      "slug": "diy",
+      "label": "Home improvement"
+    },
+    {
+      "slug": "toys",
+      "label": "Toys & games"
+    },
+    {
+      "slug": "office",
+      "label": "Office & school"
     }
   ],
   "category_lede": {
@@ -145,6 +161,34 @@
     "baby-feeding": "Baby Feeding",
     "exercise-fitness": "Exercise & Fitness",
     "hunting-fishing": "Hunting & Fishing",
-    "sports-gear": "Sports Gear"
+    "sports-gear": "Sports Gear",
+    "hair-care": "Hair Care",
+    "makeup": "Makeup",
+    "skin-care": "Skin Care",
+    "fragrance": "Fragrance",
+    "foot-hand-nail": "Foot, Hand & Nail Care",
+    "personal-care": "Personal Care",
+    "shave-hair-removal": "Shave & Hair Removal",
+    "salon-spa": "Salon & Spa Equipment",
+    "lighting-ceiling-fans": "Lighting & Ceiling Fans",
+    "hardware": "Hardware",
+    "paint-supplies": "Paint & Wall Treatments",
+    "kitchen-bath-fixtures": "Kitchen & Bath Fixtures",
+    "storage-organization": "Storage & Home Organization",
+    "safety-security": "Safety & Security",
+    "electrical": "Electrical",
+    "measuring-layout": "Measuring & Layout Tools",
+    "games": "Games & Accessories",
+    "building-toys": "Building Toys",
+    "puzzles": "Puzzles",
+    "arts-crafts": "Arts & Crafts",
+    "learning-education": "Learning & Education",
+    "dolls": "Dolls & Accessories",
+    "rc-vehicles": "RC Vehicles & Parts",
+    "kids-electronics": "Kids' Electronics",
+    "office-supplies": "Office Supplies",
+    "office-furniture": "Office Furniture",
+    "office-electronics": "Office Electronics",
+    "education-crafts": "Education & Crafts"
   }
 }
