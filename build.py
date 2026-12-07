@@ -493,7 +493,10 @@ def subs_named(subs):
 
 
 def sub_label(raw):
-    """'impact-drivers' -> 'Impact Drivers'; keeps small words lowercase."""
+    """'impact-drivers' -> 'Impact Drivers'; config overrides win, small words lowercase."""
+    override = (CFG.get("sub_labels") or {}).get(raw)
+    if override:
+        return override
     small = {"and", "for", "of", "the", "to", "in", "with", "vs"}
     words = re.split(r"[-_\s]+", raw.strip())
     out = []
