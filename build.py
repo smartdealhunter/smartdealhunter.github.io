@@ -401,10 +401,13 @@ handled a product ourselves, we say so rather than inventing a testing story. Fu
 <p class="tiny">{esc(AMZ_REQ)}</p>
 <script type="application/ld+json">{json.dumps([itemlist, bc])}</script>
 """
-            write(f"{cslug}/{sslug}/index.html", page(
-                f"{sub} ({date.today().year}): {len(featured)} picks, {len(lst)} compared",
-                f"{len(featured)} recommended {sub.lower()} plus {len(listed)} more, ranked on published specs, bestseller position and recurring review complaints.",
-                f"{cslug}/{sslug}/", body))
+            ptitle = (f"{sub} ({date.today().year}): {len(featured)} picks, {len(lst)} compared"
+                      if featured else
+                      f"{sub} ({date.today().year}): {len(lst)} products compared, specs and ratings")
+            pdesc = (f"{len(featured)} recommended {sub.lower()} plus {len(listed)} more, ranked on published specs, bestseller position and recurring review complaints."
+                     if featured else
+                     f"{len(lst)} {sub.lower()} compared on published specs, Amazon bestseller position and buyer-reported failure modes. No invented testing claims.")
+            write(f"{cslug}/{sslug}/index.html", page(ptitle, pdesc, f"{cslug}/{sslug}/", body))
             published_pages += 1
             urls.append(f"{cslug}/{sslug}/")
 
