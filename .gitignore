@@ -8,3 +8,4 @@ data/bs_*.json
 data/search_*.json
 pins/*.html
 *.zip
+data/tmp/
