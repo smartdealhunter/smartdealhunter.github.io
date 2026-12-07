@@ -113,6 +113,37 @@ NODES = {
     "1069102":     ("office", "office-furniture"),
     "172574":      ("office", "office-electronics"),
     "12899801":    ("office", "education-crafts"),
+    # --- batch 5: appliances / baby ---
+    "18116205011": ("appliances", "garbage-disposals"),
+    "166863011":   ("baby", "baby-safety"),
+    "17726796011": ("baby", "travel-gear"),
+    "166764011":   ("baby", "diapering"),
+    "166887011":   ("baby", "potty-training"),
+    "239225011":   ("baby", "activity-entertainment"),
+    "166804011":   ("baby", "for-moms"),
+    "239226011":   ("baby", "baby-gifts"),
+    # --- batch 5: home improvement ---
+    "551240":      ("diy", "building-supplies"),
+    "13749581":    ("diy", "plumbing"),
+    "120225786011": ("diy", "air-tools"),
+    "328182011":   ("diy", "power-hand-tools"),
+    "13397451":    ("diy", "home-improvement-appliances"),
+    "553844":      ("yard", "pest-control"),
+    # --- batch 5: beauty / office ---
+    "11062741":    ("beauty", "beauty-tools"),
+    "120225719011": ("beauty", "beauty-gift-sets"),
+    "1068972":     ("office", "envelopes-mailers"),
+    "1068956":     ("office", "office-lighting"),
+    "1069254":     ("office", "presentation-boards"),
+    # --- batch 5: toys / yard / fitness ---
+    "166027011":   ("toys", "novelty-toys"),
+    "1266203011":  ("toys", "party-supplies"),
+    "19431275011": ("toys", "collectible-toys"),
+    "196601011":   ("toys", "baby-toddler-toys"),
+    "13638732011": ("yard", "outdoor-heating"),
+    "706814011":   ("fitness", "outdoor-recreation"),
+    "3422351":     ("fitness", "sports-medicine"),
+    "3394801":     ("fitness", "sports-accessories"),
 }
 
 FIELDS = ["asin", "name", "category", "subcategory", "brand", "specs", "angle",
