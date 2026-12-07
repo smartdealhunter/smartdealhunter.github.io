@@ -27,6 +27,22 @@
     {
       "slug": "home",
       "label": "Home & cleaning"
+    },
+    {
+      "slug": "yard",
+      "label": "Lawn & garden"
+    },
+    {
+      "slug": "appliances",
+      "label": "Appliances"
+    },
+    {
+      "slug": "baby",
+      "label": "Baby & nursery"
+    },
+    {
+      "slug": "fitness",
+      "label": "Fitness & outdoor"
     }
   ],
   "category_lede": {

@@ -47,6 +47,40 @@ NODES = {
     "2975420011":  ("pet", "pet-training"),
     "17440052011": ("pet", "pet-cameras"),
     "2975362011":  ("pet", "pet-grooming"),
+    # --- batch 3: lawn & garden ---
+    "553760":      ("yard", "grills-outdoor-cooking"),
+    "551242":      ("yard", "mowers-outdoor-power"),
+    "3610851":     ("yard", "gardening"),
+    "553788":      ("yard", "outdoor-decor"),
+    "1272941011":  ("yard", "pools-hot-tubs"),
+    "552808":      ("yard", "generators"),
+    "3043471":     ("yard", "snow-removal"),
+    # --- batch 3: appliances (high ticket) ---
+    "3741271":     ("appliances", "dishwashers"),
+    "18116194011": ("appliances", "laundry-appliances"),
+    "17921061011": ("appliances", "refrigerators"),
+    "18116197011": ("appliances", "ranges-ovens"),
+    # --- batch 3: baby ---
+    "166835011":   ("baby", "car-seats"),
+    "166842011":   ("baby", "strollers"),
+    "695338011":   ("baby", "nursery"),
+    "166777011":   ("baby", "baby-feeding"),
+    # --- batch 3: sporting goods ---
+    "3407731":     ("fitness", "exercise-fitness"),
+    "706813011":   ("fitness", "hunting-fishing"),
+    "10971181011": ("fitness", "sports-gear"),
+    # --- batch 3: more pet ---
+    "2975333011":  ("pet", "pet-carriers"),
+    "2975346011":  ("pet", "pet-gates"),
+    "2975377011":  ("pet", "pet-health"),
+    "2975434011":  ("pet", "dog-treats"),
+    "2975339011":  ("pet", "collars-harnesses"),
+    "2975413011":  ("pet", "pet-toys"),
+    # --- batch 3: remaining kitchen/home ---
+    "13838481":    ("kitchen", "electric-skillets"),
+    "3741521":     ("kitchen", "wine-cellars"),
+    "2686378011":  ("kitchen", "kegerators"),
+    "3206325011":  ("home", "kids-home"),
 }
 
 FIELDS = ["asin", "name", "category", "subcategory", "brand", "specs", "angle",
