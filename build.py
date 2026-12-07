@@ -494,6 +494,17 @@ stays out of the sitemap. This is the gate that keeps the site indexable.
     write("BUILD_REPORT.md", report)
     print(report)
 
+    # copy any static assets (pin images etc.) into the published tree
+    static = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
+    if os.path.isdir(static):
+        for root, _dirs, files in os.walk(static):
+            rel = os.path.relpath(root, static)
+            dest = os.path.join(OUT, rel) if rel != "." else OUT
+            os.makedirs(dest, exist_ok=True)
+            for f in files:
+                shutil.copy2(os.path.join(root, f), os.path.join(dest, f))
+        print("static assets copied")
+
 
 def subs_named(subs):
     out = []

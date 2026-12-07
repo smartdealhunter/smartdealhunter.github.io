@@ -23,9 +23,12 @@ def load_env():
             if line and not line.startswith("#") and "=" in line:
                 k, v = line.split("=", 1)
                 cfg[k.strip()] = v.strip().strip('"').strip("'")
-    for k in ("GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"):
+    for k in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"):
         if os.environ.get(k):
             cfg[k] = os.environ[k]
+    # YouTube project credentials win over the Blogger ones when both exist
+    cfg["GOOGLE_CLIENT_ID"] = cfg.get("YT_CLIENT_ID") or cfg.get("GOOGLE_CLIENT_ID", "")
+    cfg["GOOGLE_CLIENT_SECRET"] = cfg.get("YT_CLIENT_SECRET") or cfg.get("GOOGLE_CLIENT_SECRET", "")
     return cfg
 
 

@@ -1,0 +1,15 @@
+file 'C:\Users\zizo\amazon-sites\media\batch_frames\B096X9LGJ1_0.png'
+duration 8.35
+file 'C:\Users\zizo\amazon-sites\media\batch_frames\B096X9LGJ1_1.png'
+duration 9.86
+file 'C:\Users\zizo\amazon-sites\media\batch_frames\B096X9LGJ1_2.png'
+duration 10.62
+file 'C:\Users\zizo\amazon-sites\media\batch_frames\B096X9LGJ1_3.png'
+duration 12.9
+file 'C:\Users\zizo\amazon-sites\media\batch_frames\B096X9LGJ1_4.png'
+duration 10.62
+file 'C:\Users\zizo\amazon-sites\media\batch_frames\B096X9LGJ1_5.png'
+duration 9.86
+file 'C:\Users\zizo\amazon-sites\media\batch_frames\B096X9LGJ1_6.png'
+duration 13.66
+file 'C:\Users\zizo\amazon-sites\media\batch_frames\B096X9LGJ1_6.png'
