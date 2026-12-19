@@ -459,6 +459,13 @@ handled a product ourselves, we say so rather than inventing a testing story. Fu
                 published_pages += 1
                 urls.append(f"p/{p['asin']}.html")
 
+    # ---------- problem pages in the sitemap ----------
+    fixsrc = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "fix")
+    if os.path.isdir(fixsrc):
+        for d in sorted(os.listdir(fixsrc)):
+            if os.path.isfile(os.path.join(fixsrc, d, "index.html")):
+                urls.append(f"fix/{d}/")
+
     # ---------- robots + sitemap ----------
     write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
     sm = ['<?xml version="1.0" encoding="UTF-8"?>',
